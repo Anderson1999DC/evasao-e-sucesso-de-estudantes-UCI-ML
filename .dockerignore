@@ -1,0 +1,11 @@
+ockerignore · DOCKERIGNORE
+data/
+notebooks/
+*.ipynb
+__pycache__/
+*.pyc
+.git/
+.gitignore
+.venv/
+venv/
+README.md
