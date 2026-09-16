@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Previsão de Evasão Escolar</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --surface: #ffffff;
+    --border: #e1e4e8;
+    --text: #1f2933;
+    --text-muted: #616e7c;
+    --accent: #2f6690;
+    --accent-hover: #244e70;
+    --danger: #c0392b;
+    --warn: #b7791f;
+    --ok: #1f7a4d;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+  header {
+    margin-bottom: 32px;
+  }
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0 0 6px;
+  }
+  header p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+  fieldset {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 20px;
+    margin: 0 0 20px;
+  }
+  legend {
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0 8px;
+    color: var(--text);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 560px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  input, select {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.95rem;
+    color: var(--text);
+    background: var(--surface);
+  }
+  input:focus, select:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent);
+  }
+  .field { margin-bottom: 2px; }
+  button {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  button:hover { background: var(--accent-hover); }
+  button:disabled { background: #a9b3bc; cursor: not-allowed; }
+ 
+  #resultado {
+    margin-top: 24px;
+    padding: 20px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    display: none;
+  }
+  #resultado.show { display: block; }
+  .resultado-titulo {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .resultado-classe {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 18px;
+  }
+  .resultado-classe.Desistente { color: var(--danger); }
+  .resultado-classe.Matriculado { color: var(--warn); }
+  .resultado-classe.Graduado { color: var(--ok); }
+ 
+  .prob-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 0.88rem;
+  }
+  .prob-label { width: 100px; flex-shrink: 0; color: var(--text-muted); }
+  .prob-bar-track {
+    flex: 1;
+    height: 8px;
+    background: var(--bg);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .prob-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+  }
+  .prob-value { width: 46px; text-align: right; flex-shrink: 0; }
+ 
+  #erro {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 6px;
+    background: #fdecea;
+    color: var(--danger);
+    font-size: 0.9rem;
+    display: none;
+  }
+  #erro.show { display: block; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Previsão de Evasão Escolar</h1>
+    <p>Preencha os dados do estudante para estimar o risco de evasão, matrícula continuada ou conclusão do curso.</p>
+  </header>
+ 
+  <form id="form-previsao">
+ 
+    <fieldset>
+      <legend>Dados pessoais</legend>
+      <div class="grid">
+        <div class="field">
+          <label for="idade">Idade na matrícula</label>
+          <input type="number" id="idade" min="15" max="80" required>
+        </div>
+        <div class="field">
+          <label for="sexo">Sexo</label>
+          <select id="sexo" required>
+            <option value="Feminino">Feminino</option>
+            <option value="Masculino">Masculino</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="estado_civil">Estado civil</label>
+          <select id="estado_civil" required>
+            <option>Solteiro</option>
+            <option>Casado</option>
+            <option>Divorciado</option>
+            <option>União Estável</option>
+            <option>Legalmente Separado</option>
+            <option>Viúvo</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="estrangeiro">Estrangeiro</label>
+          <select id="estrangeiro" required>
+            <option>Não</option>
+            <option>Sim</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="migracao">Migração</label>
+          <select id="migracao" required>
+            <option>Não</option>
+            <option>Sim</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="necessidades">Necessidades educacionais especiais</label>
+          <select id="necessidades" required>
+            <option>Não</option>
+            <option>Sim</option>
+          </select>
+        </div>
+      </div>
+    </fieldset>
+ 
+    <fieldset>
+      <legend>Situação financeira e matrícula</legend>
+      <div class="grid">
+        <div class="field">
+          <label for="devedor">Devedor</label>
+          <select id="devedor" required>
+            <option>Não</option>
+            <option>Sim</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="taxas_em_dia">Taxas de matrícula em dia</label>
+          <select id="taxas_em_dia" required>
+            <option>Sim</option>
+            <option>Não</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="bolsista">Bolsista</label>
+          <select id="bolsista" required>
+            <option>Não</option>
+            <option>Sim</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="periodo">Período</label>
+          <select id="periodo" required>
+            <option>Diurno</option>
+            <option>Noturno</option>
+          </select>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="curso">Curso</label>
+          <select id="curso" required>
+            <option>Agronomia</option>
+            <option>Animação e Design Multimídia</option>
+            <option>Design de Comunicação</option>
+            <option>Educação Básica</option>
+            <option>Enfermagem</option>
+            <option>Enfermagem Veterinária</option>
+            <option>Engenharia da computação</option>
+            <option>Gestão</option>
+            <option>Gestão (noturno)</option>
+            <option>Gestão de Publicidade e Marketing</option>
+            <option>Jornalismo e Comunicação</option>
+            <option>Odontologia</option>
+            <option>Serviço Social</option>
+            <option>Serviço Social (noturno)</option>
+            <option>Tecnologias de Produção de Biocombustíveis</option>
+            <option>Turismo</option>
+            <option>Zootecnia</option>
+          </select>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="qualificacao">Qualificação prévia</label>
+          <select id="qualificacao" required>
+            <option>Educação secundária</option>
+            <option>10º ano de escolaridade</option>
+            <option>10º ano de escolaridade - não concluído</option>
+            <option>11º ano de escolaridade - não concluído</option>
+            <option>12º ano de escolaridade - não concluído</option>
+            <option>Curso de especialização tecnológica</option>
+            <option>Curso técnico superior profissional</option>
+            <option>Educação básica 2º ciclo (6º/7º/8º ano) ou equivalente</option>
+            <option>Educação básica 3º ciclo (9º/10º/11º ano) ou equivalente</option>
+            <option>Educação superior - bacharelado</option>
+            <option>Educação superior - doutorado</option>
+            <option>Educação superior - licenciatura</option>
+            <option>Educação superior - licenciatura (1º ciclo)</option>
+            <option>Educação superior - mestrado</option>
+            <option>Educação superior - mestrado (2º ciclo)</option>
+            <option>Frequência de educação superior</option>
+            <option>Outro - 11º ano de escolaridade</option>
+          </select>
+        </div>
+      </div>
+    </fieldset>
+ 
+    <fieldset>
+      <legend>Desempenho acadêmico 1º semestre</legend>
+      <div class="grid">
+        <div class="field">
+          <label for="d1_creditadas">Disciplinas creditadas</label>
+          <input type="number" id="d1_creditadas" min="0" required>
+        </div>
+        <div class="field">
+          <label for="d1_matriculadas">Disciplinas matriculadas</label>
+          <input type="number" id="d1_matriculadas" min="0" required>
+        </div>
+        <div class="field">
+          <label for="d1_avaliacoes">Disciplinas avaliadas</label>
+          <input type="number" id="d1_avaliacoes" min="0" required>
+        </div>
+        <div class="field">
+          <label for="d1_aprovadas">Disciplinas aprovadas</label>
+          <input type="number" id="d1_aprovadas" min="0" required>
+        </div>
+        <div class="field">
+          <label for="d1_notas">Nota média</label>
+          <input type="number" id="d1_notas" min="0" max="20" step="0.1" required>
+        </div>
+        <div class="field">
+          <label for="d1_sem_avaliacoes">Disciplinas sem avaliação</label>
+          <input type="number" id="d1_sem_avaliacoes" min="0" required>
+        </div>
+      </div>
+    </fieldset>
+ 
+    <fieldset>
+      <legend>Desempenho acadêmico 2º semestre</legend>
+      <div class="grid">
+        <div class="field">
+          <label for="d2_creditadas">Disciplinas creditadas</label>
+          <input type="number" id="d2_creditadas" min="0" required>
+        </div>
+        <div class="field">
+          <label for="d2_matriculadas">Disciplinas matriculadas</label>
+          <input type="number" id="d2_matriculadas" min="0" required>
+        </div>
+        <div class="field">
+          <label for="d2_avaliacoes">Disciplinas avaliadas</label>
+          <input type="number" id="d2_avaliacoes" min="0" required>
+        </div>
+        <div class="field">
+          <label for="d2_aprovadas">Disciplinas aprovadas</label>
+          <input type="number" id="d2_aprovadas" min="0" required>
+        </div>
+        <div class="field">
+          <label for="d2_notas">Nota média</label>
+          <input type="number" id="d2_notas" min="0" max="20" step="0.1" required>
+        </div>
+        <div class="field">
+          <label for="d2_sem_avaliacoes">Disciplinas sem avaliação</label>
+          <input type="number" id="d2_sem_avaliacoes" min="0" required>
+        </div>
+      </div>
+    </fieldset>
+ 
+    <fieldset>
+      <legend>Indicadores macroeconômicos</legend>
+      <div class="grid">
+        <div class="field">
+          <label for="desemprego">Taxa de desemprego (%)</label>
+          <input type="number" id="desemprego" step="0.1" required>
+        </div>
+        <div class="field">
+          <label for="inflacao">Taxa de inflação (%)</label>
+          <input type="number" id="inflacao" step="0.1" required>
+        </div>
+        <div class="field">
+          <label for="pib">PIB</label>
+          <input type="number" id="pib" step="0.1" required>
+        </div>
+      </div>
+    </fieldset>
+ 
+    <button type="submit" id="btn-enviar">Calcular previsão</button>
+  </form>
+ 
+  <div id="erro"></div>
+ 
+  <div id="resultado">
+    <div class="resultado-titulo">Resultado previsto</div>
+    <div class="resultado-classe" id="classe-prevista">—</div>
+    <div id="lista-probabilidades"></div>
+  </div>
+</div>
+ 
+<script>
+document.getElementById('form-previsao').addEventListener('submit', async function (e) {
+  e.preventDefault();
+ 
+  const btn = document.getElementById('btn-enviar');
+  const erroBox = document.getElementById('erro');
+  const resultadoBox = document.getElementById('resultado');
+ 
+  erroBox.classList.remove('show');
+  resultadoBox.classList.remove('show');
+  btn.disabled = true;
+  btn.textContent = 'Calculando...';
+ 
+  const payload = {
+    "Idade na matrícula": Number(document.getElementById('idade').value),
+    "Taxa de desemprego": Number(document.getElementById('desemprego').value),
+    "Taxa de inflação": Number(document.getElementById('inflacao').value),
+    "PIB": Number(document.getElementById('pib').value),
+    "disciplinas 1º semestre (creditadas)": Number(document.getElementById('d1_creditadas').value),
+    "disciplinas 1º semestre (matriculadas)": Number(document.getElementById('d1_matriculadas').value),
+    "disciplinas 1º semestre (avaliações)": Number(document.getElementById('d1_avaliacoes').value),
+    "disciplinas 1º semestre (aprovadas)": Number(document.getElementById('d1_aprovadas').value),
+    "disciplinas 1º semestre (notas)": Number(document.getElementById('d1_notas').value),
+    "disciplinas 1º semestre (sem avaliações)": Number(document.getElementById('d1_sem_avaliacoes').value),
+    "disciplinas 2º semestre (creditadas)": Number(document.getElementById('d2_creditadas').value),
+    "disciplinas 2º semestre (matriculadas)": Number(document.getElementById('d2_matriculadas').value),
+    "disciplinas 2º semestre (avaliações)": Number(document.getElementById('d2_avaliacoes').value),
+    "disciplinas 2º semestre (aprovadas)": Number(document.getElementById('d2_aprovadas').value),
+    "disciplinas 2º semestre (notas)": Number(document.getElementById('d2_notas').value),
+    "disciplinas 2º semestre (sem avaliações)": Number(document.getElementById('d2_sem_avaliacoes').value),
+    "Migração": document.getElementById('migracao').value,
+    "Sexo": document.getElementById('sexo').value,
+    "Estrangeiro": document.getElementById('estrangeiro').value,
+    "Necessidades educacionais especiais": document.getElementById('necessidades').value,
+    "Devedor": document.getElementById('devedor').value,
+    "Taxas de matrícula em dia": document.getElementById('taxas_em_dia').value,
+    "Bolsista": document.getElementById('bolsista').value,
+    "Período": document.getElementById('periodo').value,
+    "Estado civil": document.getElementById('estado_civil').value,
+    "Curso": document.getElementById('curso').value,
+    "Qualificação prévia": document.getElementById('qualificacao').value
+  };
+ 
+  try {
+    const resp = await fetch('/prever', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+ 
+    if (!resp.ok) {
+      const detalhe = await resp.text();
+      throw new Error(detalhe || 'Erro ao consultar a previsão.');
+    }
+ 
+    const data = await resp.json();
+ 
+    const classeEl = document.getElementById('classe-prevista');
+    classeEl.textContent = data.previsao;
+    classeEl.className = 'resultado-classe ' + data.previsao;
+ 
+    const lista = document.getElementById('lista-probabilidades');
+    lista.innerHTML = '';
+    Object.entries(data.probabilidades)
+      .sort((a, b) => b[1] - a[1])
+      .forEach(([classe, prob]) => {
+        const pct = (prob * 100).toFixed(1);
+        const row = document.createElement('div');
+        row.className = 'prob-row';
+        row.innerHTML = `
+          <span class="prob-label">${classe}</span>
+          <span class="prob-bar-track"><span class="prob-bar-fill" style="width:${pct}%"></span></span>
+          <span class="prob-value">${pct}%</span>
+        `;
+        lista.appendChild(row);
+      });
+ 
+    resultadoBox.classList.add('show');
+  } catch (err) {
+    erroBox.textContent = 'Não foi possível calcular a previsão. Verifique os dados e tente novamente.';
+    erroBox.classList.add('show');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Calcular previsão';
+  }
+});
+</script>
+</body>
+</html>
+ 
+
+
+
+
