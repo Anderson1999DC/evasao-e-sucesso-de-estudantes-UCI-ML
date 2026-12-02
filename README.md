@@ -201,12 +201,12 @@ Teve a maior média e a menor variação na validação cruzada. O SMOTE elevou 
 | 2 | **Desempenho no 2º semestre** | Desistentes aprovam 1,9 disciplinas em média, contra 6,2 dos graduados |
 | 3 | **Bolsa de estudos** | 12,2% de evasão entre bolsistas vs. 38,7% entre não bolsistas |
 | 4 | **Curso, turno e sexo** | Biocombustíveis, Zootecnia e Eng. da Computação lideram; noturno e homens evadem mais |
-| 5 | **Desemprego, inflação e PIB** | Diferenças discretas, sem padrão forte |
+| 5 | **Desemprego inflação e PIB** | Diferenças discretas, sem padrão forte |
 
 **Aplicações do modelo:**
 
 - Triar alunos em risco para acompanhamento preventivo
-- Priorizar contato com estudantes com taxas em atraso e baixo desempenho no 1º semestre
+- Priorizar contato com estudantes com taxas em atraso e baixo desempenho no 2º semestre
 - Investigar as causas da evasão nos cursos mais críticos
 - Usar como apoio à decisão humana: o recall de Desistente é 0.76, então cerca de 1 em 4 não é capturado
 
